@@ -12,16 +12,25 @@ const UA = {
   "User-Agent":
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
 };
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "*",
-};
+// Locked to the site's own origin so only it can use this Worker from a browser.
+// (Local dev uses the PowerShell proxy on localhost, not this Worker, so it's unaffected.)
+// To allow more origins later (e.g. a custom domain), add them to this list.
+const ALLOWED_ORIGINS = ["https://snorn.github.io"];
+function corsHeaders(request) {
+  const origin = request.headers.get("Origin");
+  const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "*",
+    "Vary": "Origin",
+  };
+}
 
-function json(body, status = 200) {
+function json(body, status, cors) {
   return new Response(typeof body === "string" ? body : JSON.stringify(body), {
-    status,
-    headers: { ...CORS, "Content-Type": "application/json" },
+    status: status || 200,
+    headers: { ...(cors || {}), "Content-Type": "application/json" },
   });
 }
 
@@ -65,7 +74,8 @@ async function movers() {
 
 export default {
   async fetch(request, env, ctx) {
-    if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
+    const cors = corsHeaders(request);
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
 
     const url = new URL(request.url);
     try {
@@ -74,7 +84,7 @@ export default {
         const range = url.searchParams.get("range") || "1d";
         const interval = url.searchParams.get("interval") || "5m";
         const r = await yahoo(symbol, range, interval, 20);
-        return json(await r.text(), r.status);
+        return json(await r.text(), r.status, cors);
       }
 
       if (url.pathname === "/api/tape") {
@@ -84,30 +94,31 @@ export default {
           .filter(Boolean)
           .slice(0, 40);
         const out = await Promise.all(symbols.map(compactQuote));
-        return json(out);
+        return json(out, 200, cors);
       }
 
       if (url.pathname === "/api/movers") {
         // Cache the assembled board for 60s so repeat visitors don't re-fan-out to Yahoo.
+        // (Cached CORS value is always the sole allowed origin, so serving the hit is safe.)
         const cache = caches.default;
         const key = new Request(new URL("/api/movers", url.origin).toString());
         const hit = await cache.match(key);
         if (hit) return hit;
         const data = await movers();
         const resp = new Response(JSON.stringify(data), {
-          headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "max-age=60" },
+          headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "max-age=60" },
         });
         if (ctx && ctx.waitUntil) ctx.waitUntil(cache.put(key, resp.clone()));
         return resp;
       }
 
       if (url.pathname === "/" || url.pathname === "") {
-        return json({ ok: true, service: "moneyball-asx-proxy", endpoints: ["/api/chart", "/api/tape", "/api/movers"] });
+        return json({ ok: true, service: "moneyball-asx-proxy", endpoints: ["/api/chart", "/api/tape", "/api/movers"] }, 200, cors);
       }
 
-      return json({ error: "not found" }, 404);
+      return json({ error: "not found" }, 404, cors);
     } catch (e) {
-      return json({ error: String(e && e.message ? e.message : e) }, 502);
+      return json({ error: String(e && e.message ? e.message : e) }, 502, cors);
     }
   },
 };

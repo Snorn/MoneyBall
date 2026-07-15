@@ -83,7 +83,7 @@ A GitHub Actions workflow is included at `.github/workflows/pages.yml`. It publi
 - **Cost:** Cloudflare's free tier is 100,000 requests/day — far more than this app uses.
 - **Local dev still works:** run `start.bat` and open `http://localhost:8787` as before;
   it ignores `WORKER_BASE` and uses the local proxy.
-- **Tighter security (optional):** in `worker.js`, change
-  `"Access-Control-Allow-Origin": "*"` to your exact Pages origin, e.g.
-  `"https://<you>.github.io"`, so only your site can use the Worker.
+- **Origin lock:** `worker.js` restricts browser access to the origins in its
+  `ALLOWED_ORIGINS` list (currently `https://snorn.github.io`). To allow another
+  origin later (e.g. a custom domain), add it to that array and redeploy the Worker.
 - **Not financial advice:** unchanged — this remains an informational research tool.
