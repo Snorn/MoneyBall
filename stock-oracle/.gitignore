@@ -1,0 +1,25 @@
+# OS / filesystem cruft
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*~
+
+# Logs / temp
+*.log
+*.tmp
+
+# Local secrets / overrides (if you ever add any)
+.env
+.env.local
+config.local.js
+
+# Note: index.html, worker.js, server.ps1, start.bat, and the docs are all
+# meant to be committed. Nothing in this project needs a build step.

@@ -1,0 +1,20 @@
+# Claude Code local settings (machine-specific; do not publish)
+.claude/
+
+# OS / filesystem cruft
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*~
+
+# Logs / temp
+*.log
+*.tmp
