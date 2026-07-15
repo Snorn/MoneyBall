@@ -377,7 +377,7 @@
   // Local (PowerShell proxy at localhost) → relative /api.
   // Hosted (e.g. GitHub Pages) → a Cloudflare Worker that proxies Yahoo Finance.
   // >>> After deploying worker.js (see DEPLOY.md), paste your Worker URL here, no trailing slash:
-  const WORKER_BASE = "";  // e.g. "https://moneyball-asx.yourname.workers.dev"
+  const WORKER_BASE = "https://moneyball.snornn.workers.dev";  // Cloudflare Worker proxy
   function apiBase(){
     const h = location.hostname;
     if(h === "localhost" || h === "127.0.0.1" || h === "") return "";  // local proxy → relative /api
