@@ -96,7 +96,7 @@
   .card .edge-id { position: absolute; top: -1px; left: 50%; transform: translateX(-50%); font-size: 9px; letter-spacing: 3px; color: var(--muted-dim); background: var(--bg); padding: 0 10px; text-transform: uppercase; }
 
   .idrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-  .idrow .sym-lg { font-size: 32px; font-weight: 800; letter-spacing: 4px; color: var(--cyan-bright); text-shadow: 0 0 14px rgba(143,242,255,0.45); }
+  .idrow .sym-lg { font-size: 22px; font-weight: 800; letter-spacing: 3px; color: var(--cyan-bright); text-shadow: 0 0 12px rgba(143,242,255,0.4); }
   .idrow .exch { font-size: 10px; letter-spacing: 2px; color: var(--muted); border: 1px solid var(--line-soft); border-radius: 3px; padding: 2px 6px; margin-left: 8px; vertical-align: middle; text-transform: uppercase; }
   .idrow .company { color: var(--muted); font-size: 12px; letter-spacing: 1px; }
   .state { text-align: right; font-size: 10px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
@@ -104,9 +104,9 @@
   .state .mk.live { color: var(--green); } .state .mk.closed { color: var(--amber); }
 
   .pricewrap { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; flex-wrap: wrap; }
-  .price { font-size: 48px; font-weight: 800; letter-spacing: 2px; color: var(--cyan-bright); text-shadow: 0 0 16px rgba(143,242,255,0.4); }
-  .cur { font-size: 13px; color: var(--muted); letter-spacing: 2px; }
-  .change { font-size: 17px; font-weight: 700; letter-spacing: 1px; padding: 5px 12px; border-radius: 3px; }
+  .price { font-size: 28px; font-weight: 800; letter-spacing: 1px; color: var(--cyan-bright); text-shadow: 0 0 12px rgba(143,242,255,0.35); }
+  .cur { font-size: 11px; color: var(--muted); letter-spacing: 2px; }
+  .change { font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 3px; }
   .change.up { color: var(--green); background: rgba(107,255,184,0.08); border: 1px solid rgba(107,255,184,0.4); }
   .change.down { color: var(--red); background: rgba(255,107,138,0.08); border: 1px solid rgba(255,107,138,0.4); }
   .change.flat { color: var(--muted); background: rgba(143,242,255,0.05); border: 1px solid var(--line-soft); }
@@ -121,10 +121,10 @@
   .chartbox canvas { width: 100%; height: 140px; display: block; }
   .chartbox .cempty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted-dim); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
 
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin: 0 0 16px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 0 0 16px; }
   .stat { border: 1px solid var(--line-soft); background: var(--glass-2); border-radius: 3px; padding: 8px 10px; }
   .stat .sk { font-size: 9px; letter-spacing: 1px; color: var(--muted-dim); text-transform: uppercase; }
-  .stat .sv { font-size: 15px; color: var(--cyan-bright); margin-top: 3px; letter-spacing: 0.5px; }
+  .stat .sv { font-size: 14px; color: var(--cyan-bright); margin-top: 3px; letter-spacing: 0.5px; }
 
   .meta { display: flex; gap: 18px; margin: 0 0 16px; flex-wrap: wrap; }
   .meter { flex: 1; min-width: 220px; }
@@ -503,9 +503,9 @@
     else { const a = dir==="up"?"▲":dir==="down"?"▼":"─"; cEl.textContent = `${a} ${nf(Math.abs(chg))} (${nf(Math.abs(pct))}%)`; }
 
     // stats
+    // High/Low levels live in the Day Range / 52-Week Range meters below, so keep tiles lean.
     $("stats").innerHTML = [
-      ["Open", nf(open)], ["Prev Close", nf(prev)], ["Day High", nf(dayHi)], ["Day Low", nf(dayLo)],
-      ["Volume", fmtVol(vol)], ["52W High", nf(w52h)], ["52W Low", nf(w52l)]
+      ["Open", nf(open)], ["Prev Close", nf(prev)], ["Volume", fmtVol(vol)]
     ].map(([k,v]) => `<div class="stat"><div class="sk">${k}</div><div class="sv">${v}</div></div>`).join("");
 
     // range markers
